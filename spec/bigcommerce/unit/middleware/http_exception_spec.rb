@@ -5,18 +5,26 @@ RSpec.describe Bigcommerce::Middleware::HttpException do
   let(:status) { 200 }
   let(:body) { 'Valid' }
 
+  let(:app) do
+    lambda do |_env|
+      response = Faraday::Response.new
+      allow(response).to receive(:on_complete).and_yield(env)
+      response
+    end
+  end
+
   before do
-    @e = Bigcommerce::Middleware::HttpException.new
+    @e = Bigcommerce::Middleware::HttpException.new(app)
   end
 
   it 'should check for an error on all responses' do
     expect(@e).to receive(:throw_http_exception!).with(200, env)
-    @e.on_complete env
+    @e.call(env)
   end
 
   context 'when valid response' do
-    it 'should return its argument if no errors' do
-      expect(@e.on_complete(env)).to eq env
+    it 'should not raise an error' do
+      expect { @e.call(env) }.not_to raise_error
     end
   end
 
@@ -25,7 +33,7 @@ RSpec.describe Bigcommerce::Middleware::HttpException do
     let(:body) { 'Error' }
 
     it 'should throw an exception' do
-      expect { @e.on_complete env }.to raise_exception(Bigcommerce::NotFound)
+      expect { @e.call(env) }.to raise_exception(Bigcommerce::NotFound)
     end
   end
 end

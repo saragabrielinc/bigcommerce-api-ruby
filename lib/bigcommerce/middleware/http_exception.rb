@@ -7,9 +7,12 @@ module Bigcommerce
     class HttpException < Faraday::Middleware
       include Bigcommerce::HttpErrors
 
-      def on_complete(env)
-        throw_http_exception! env[:status].to_i, env
-        env
+      def call(env)
+        response = @app.call(env)
+        response.on_complete do |completed_env|
+          throw_http_exception! completed_env[:status].to_i, completed_env
+        end
+        response
       end
     end
   end
