@@ -12,8 +12,8 @@ module Bigcommerce
       end
 
       def call(env)
-        env[:request_headers][X_AUTH_CLIENT_HEADER] = @options[:client_id]
-        env[:request_headers][X_AUTH_TOKEN_HEADER] = @options[:access_token]
+        env.request_headers[X_AUTH_CLIENT_HEADER] = @options.client_id
+        env.request_headers[X_AUTH_TOKEN_HEADER] = @options.access_token
         @app.call(env)
       end
     end

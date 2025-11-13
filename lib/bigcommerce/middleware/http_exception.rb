@@ -10,7 +10,7 @@ module Bigcommerce
       def call(env)
         response = @app.call(env)
         response.on_complete do |completed_env|
-          throw_http_exception! completed_env[:status].to_i, completed_env
+          throw_http_exception! completed_env.status.to_i, completed_env
         end
         response
       end
