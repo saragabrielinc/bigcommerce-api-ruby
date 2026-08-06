@@ -13,6 +13,9 @@ module Bigcommerce
     def self.build(config)
       ssl_options = config.ssl || {}
       Faraday.new(url: config.api_url, ssl: ssl_options) do |conn|
+        # HttpException must be registered before :gzip so it sits outside it in
+        # the stack and raises with the decompressed response body
+        conn.use Bigcommerce::Middleware::HttpException
         conn.request :json
         conn.request :gzip
         conn.headers = HEADERS
@@ -21,7 +24,6 @@ module Bigcommerce
         else
           conn.use Bigcommerce::Middleware::Auth, config
         end
-        conn.use Bigcommerce::Middleware::HttpException
         conn.adapter Faraday.default_adapter
       end
     end
