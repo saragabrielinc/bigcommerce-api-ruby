@@ -8,7 +8,8 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.3.7
+          # The Ruby line sg-wholesale runs; a patch pin breaks once the runner image drops it.
+          ruby-version: '3.4'
           bundler-cache: true
 
       - name: Install dependent libraries
